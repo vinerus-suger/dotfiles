@@ -1,5 +1,5 @@
 #!/bin/bash
-# Brewfile hash: {{ include "Brewfile" | sha256sum }}
+# Brewfile hash: {{ include "../Brewfile" | sha256sum }}
 
 set -eo pipefail
 
@@ -8,7 +8,7 @@ set -eo pipefail
   exit 1
 fi
 
-BREWFILE="{{ .chezmoi.sourceDir }}/Brewfile"
+BREWFILE="{{ .chezmoi.workingTree }}/Brewfile"
 
 if [ -f "$BREWFILE" ]; then
   echo "Installing packages from Brewfile..."

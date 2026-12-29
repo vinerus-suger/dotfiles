@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# dotfiles の導入状況を確認する（macOS / Linux / WSL）
+ng=0
+pass() { echo "✅ $1"; }
+fail() { echo "❌ $1"; ng=$((ng + 1)); }
+
+echo "── Tools ──"
+for c in zsh starship chezmoi git gh delta git-lfs lazygit jj jjui eza bat zoxide fzf fd rg dust nano shellcheck mise uv jq lazydocker; do
+  if command -v "$c" >/dev/null 2>&1; then pass "$c ($(command -v "$c"))"; else fail "$c"; fi
+done
+
+echo; echo "── zsh plugins ──"
+prefix=$(brew --prefix 2>/dev/null)
+for p in zsh-autosuggestions zsh-syntax-highlighting; do
+  if [ -r "$prefix/share/$p/$p.zsh" ]; then pass "$p"; else fail "$p"; fi
+done
+
+echo; echo "── Git ──"
+if [ -n "$(git config --global user.name)" ] && [ -n "$(git config --global user.email)" ]; then
+  pass "git user"
+else
+  fail "git user not configured"
+fi
+
+echo; echo "── Default shell ──"
+if [ "$(uname)" = Darwin ]; then
+  login_shell=$(dscl . -read "/Users/$(id -un)" UserShell | awk '{print $2}')
+else
+  login_shell=$(getent passwd "$(id -un)" | cut -d: -f7)
+fi
+case $login_shell in
+  */zsh) pass "$login_shell" ;;
+  *) echo "⚠️  $login_shell (expected zsh)" ;;
+esac
+
+echo; echo "── chezmoi ──"
+if changes=$(chezmoi status 2>/dev/null); then
+  if [ -z "$changes" ]; then pass "no pending changes"; else echo "⚠️  pending changes (run: chezmoi diff)"; fi
+else
+  fail "chezmoi status failed (run: chezmoi doctor)"
+fi
+
+echo; echo "NG: $ng"
+[ "$ng" -eq 0 ]

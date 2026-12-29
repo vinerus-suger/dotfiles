@@ -2,7 +2,9 @@
 brew "chezmoi"
 
 # ── Shell ────────────────────────────────────
-brew "fish"
+brew "zsh" if OS.linux?
+brew "zsh-autosuggestions"
+brew "zsh-syntax-highlighting"
 brew "starship"
 
 # ── GitHub CLI ───────────────────────────────

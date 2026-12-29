@@ -1,0 +1,24 @@
+# ── PATH（Homebrew・ローカルバイナリ）──────────
+typeset -U path fpath
+path=("$HOME/.local/bin" $path)
+for brew_bin in /home/linuxbrew/.linuxbrew/bin/brew /opt/homebrew/bin/brew /usr/local/bin/brew; do
+  if [[ -x $brew_bin ]]; then
+    eval "$($brew_bin shellenv zsh)"
+    break
+  fi
+done
+unset brew_bin
+
+# ── エディタ・テーマ ──────────────────────────
+export EDITOR=nano
+export VISUAL=nano
+export BAT_THEME="Catppuccin Mocha"
+export EZA_COLORS="da=36"
+export EZA_ICON_SPACING=2
+{{- if .is_wsl }}
+
+# ── WSL 固有 ──────────────────────────────────
+(( $+commands[wslview] )) && export BROWSER=wslview
+alias pbcopy='clip.exe'
+alias pbpaste='powershell.exe -command Get-Clipboard'
+{{- end }}

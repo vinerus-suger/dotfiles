@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [main]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
@@ -15,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest]  # Mac 向けの分岐は検査スクリプトが確認する
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -23,65 +27,11 @@ jobs:
       - name: Install chezmoi
         run: sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "$HOME/.local/bin"
 
-      - name: Render .chezmoi.toml.tmpl
+      - name: Render and check templates
         run: |
           export PATH="$HOME/.local/bin:$PATH"
-          chezmoi execute-template --init \
-            < .chezmoi.toml.tmpl > /tmp/rendered.toml
-          echo "── Rendered .chezmoi.toml ──"
-          cat /tmp/rendered.toml
-
-      - name: Render all .tmpl files
-        run: |
-          export PATH="$HOME/.local/bin:$PATH"
-          # sourceDir と data 変数を正しく設定して include が解決できるようにする
-          mkdir -p "$HOME/.config/chezmoi"
-          IS_MAC=false
-          [ "$(uname -s)" = "Darwin" ] && IS_MAC=true
-          cat > "$HOME/.config/chezmoi/chezmoi.toml" << EOF
-          sourceDir = "$(pwd)"
-
-          [data]
-            is_wsl          = false
-            is_mac          = ${IS_MAC}
-            is_devcontainer = false
-          EOF
-
-          fail=0
-          while IFS= read -r tmpl; do
-            if [ "$tmpl" = "./.chezmoi.toml.tmpl" ]; then continue; fi
-            echo "── Rendering: $tmpl"
-            if chezmoi execute-template < "$tmpl" > /dev/null; then
-              echo "  ✅ OK"
-            else
-              echo "  ❌ FAILED: $tmpl"
-              fail=1
-            fi
-          done < <(find . -name "*.tmpl" -not -path "./.git/*")
-          exit $fail
-
-      - name: ShellCheck rendered scripts
-        if: runner.os == 'Linux'
-        run: |
-          export PATH="$HOME/.local/bin:$PATH"
-          fail=0
-          for wsl in false true; do
-            sed -i "s/is_wsl *=.*/is_wsl = ${wsl}/" "$HOME/.config/chezmoi/chezmoi.toml"
-            for tmpl in .chezmoiscripts/*.tmpl; do
-              echo "── ShellCheck: $tmpl (is_wsl=${wsl})"
-              chezmoi execute-template < "$tmpl" > /tmp/rendered.sh
-              shellcheck --severity=warning /tmp/rendered.sh || fail=1
-            done
-          done
-          exit $fail
-
-      - name: Verify file structure
-        run: |
-          for f in Brewfile install.sh README.md .chezmoiignore; do
-            test -f "$f" || (echo "❌ $f missing" && exit 1)
-          done
-          test -x install.sh || (echo "❌ install.sh not executable" && exit 1)
-          echo "✅ File structure verified"
+          command -v shellcheck >/dev/null || brew install shellcheck
+          ./scripts/check-templates.sh
 
   lint:
     name: Lint
@@ -89,57 +39,11 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - name: ShellCheck (.sh files)
-        uses: ludeeus/action-shellcheck@00cae500b08a931fb5698e11e79bfbd38e612a38 # 2.0.0
-        with:
-          # fish 設定は ShellCheck の対象外、.tmpl は構文が違うので別途検証済み
-          ignore_paths: dot_config
-          ignore_names: "*.tmpl"
+      - name: Install zsh
+        run: sudo apt-get install -y zsh
 
-      - name: Install fish for syntax check
-        run: sudo apt-get install -y fish
-
-      - name: Fish syntax check
-        run: |
-          fail=0
-          while IFS= read -r f; do
-            echo "── Checking: $f"
-            if fish --no-execute "$f"; then
-              echo "  ✅ OK"
-            else
-              echo "  ❌ FAILED: $f"
-              fail=1
-            fi
-          done < <(find . -name "*.fish" -not -path "./.git/*")
-          exit $fail
-
-      - name: YAML validation
-        run: |
-          fail=0
-          while IFS= read -r f; do
-            echo "── Validating: $f"
-            if yq '.' "$f" > /dev/null; then
-              echo "  ✅ OK"
-            else
-              echo "  ❌ FAILED: $f"
-              fail=1
-            fi
-          done < <(find . \( -name "*.yml" -o -name "*.yaml" \) -not -path "./.git/*")
-          exit $fail
-
-      - name: TOML validation
-        run: |
-          fail=0
-          while IFS= read -r f; do
-            echo "── Validating: $f"
-            if python3 -c "import sys, tomllib; tomllib.load(open(sys.argv[1], 'rb'))" "$f"; then
-              echo "  ✅ OK"
-            else
-              echo "  ❌ FAILED: $f"
-              fail=1
-            fi
-          done < <(find . -name "*.toml" -not -path "./.git/*")
-          exit $fail
+      - name: Lint
+        run: ./scripts/lint.sh
 
   integration-test:
     name: Integration test (${{ matrix.os }})
@@ -175,53 +79,28 @@ jobs:
             command -v "$c" || (echo "❌ $c missing" && exit 1)
           done
 
-      - name: fish がインストールされているか
-        run: |
-          fish --version
-          echo "✅ fish installed"
-
       - name: starship.toml が生成されているか
         run: |
           test -f "$HOME/.config/starship.toml" \
             && echo "✅ starship.toml exists" \
             || (echo "❌ starship.toml missing"; exit 1)
 
-      - name: fish の PATH に ~/.local/bin が含まれているか
+      - name: zsh の設定が読み込めるか
         run: |
-          fish -c "
-            contains -- \$HOME/.local/bin \$PATH
-            or begin
-              echo '❌ ~/.local/bin not in fish PATH'
-              echo 'PATH: '\$PATH
-              exit 1
-            end
-            echo '✅ ~/.local/bin in fish PATH'
-          "
+          zsh -n "$HOME/.zshrc"
+          zsh -ic '
+            [[ $path == *$HOME/.local/bin* ]] || { echo "❌ ~/.local/bin not in PATH"; exit 1 }
+            (( $+functions[_zsh_autosuggest_start] )) || { echo "❌ autosuggestions not loaded"; exit 1 }
+            (( $+commands[dotfiles-doctor] && $+commands[git-sweep] )) || { echo "❌ scripts missing"; exit 1 }
+            echo "✅ zsh OK"
+          '
 
       - name: mise が chezmoi ソースを trust しているか
         run: |
-          cd ~/dotfiles/dot_config
+          cd ~/dotfiles/home/dot_config
           if mise config ls 2>&1 | grep -q "not trusted"; then
             echo "❌ mise still shows 'not trusted' in dotfiles source dir"
             mise config ls 2>&1
             exit 1
           fi
           echo "✅ mise trust OK"
-
-      - name: fisher とプラグインがインストールされているか
-        run: |
-          fish -c "
-            functions -q fisher
-            or begin
-              echo '❌ fisher not installed'
-              exit 1
-            end
-            echo '✅ fisher installed'
-            set installed (fisher list)
-            if not string match -q '*fzf.fish*' \$installed
-              echo '❌ fzf.fish not installed'
-              fisher list
-              exit 1
-            end
-            echo '✅ fish plugins installed'
-          "
