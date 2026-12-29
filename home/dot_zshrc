@@ -1,0 +1,17 @@
+# 設定は ~/.config/zsh/ に分けてある（番号順に読み込む）
+for f in ~/.config/zsh/*.zsh(N); do
+  source $f
+done
+unset f
+
+# ── このマシンだけの設定 ──────────────────────
+[[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
+
+# ── zoxide（cd を置き換える）──────────────────
+(( $+commands[zoxide] )) && eval "$(zoxide init zsh --cmd cd)"
+
+# ── 入力候補と色付け（最後に読み込む）──────────
+for plugin in zsh-autosuggestions zsh-syntax-highlighting; do
+  [[ -r $HOMEBREW_PREFIX/share/$plugin/$plugin.zsh ]] && source "$HOMEBREW_PREFIX/share/$plugin/$plugin.zsh"
+done
+unset plugin

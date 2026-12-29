@@ -14,7 +14,7 @@
 
 # DevContainer / Codespaces ではクローン先が chezmoi のデフォルトと異なるため
 # sourceDir を明示的に記録しておく
-sourceDir = {{ .chezmoi.sourceDir | quote }}
+sourceDir = {{ .chezmoi.workingTree | quote }}
 
 [data]
   is_wsl          = {{ $is_wsl }}

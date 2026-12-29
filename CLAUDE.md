@@ -1,106 +1,32 @@
 # CLAUDE.md
 
-このリポジトリは [chezmoi](https://www.chezmoi.io/) で管理された個人dotfiles。
+chezmoi で管理する個人の dotfiles。`.chezmoiroot` により `home/` が chezmoi のソース。構成は README.md を参照。
+適用しないファイル（文書、検査、`Brewfile`）は `home/` の外に置く。
 
-## リポジトリ構成
+## 作業ルール
 
-chezmoi のソースディレクトリがそのままリポジトリルート。
-chezmoi の命名規則に従いファイル名が変換される（例: `dot_config/` → `~/.config/`）。
+- `~/.local/share/chezmoi/` でブランチを切ったり編集したりしない（`chezmoi update` が壊れる）。別の場所に clone して作業する。
+- `main` への直接 push は禁止。ブランチを切って PR を作り、CI が通ってからマージする。
 
-```
-dotfiles/
-├── dot_config/
-│   ├── fish/
-│   │   ├── config.fish.tmpl       # メイン設定（chezmoi テンプレート）
-│   │   ├── fish_plugins           # fisher プラグインリスト
-│   │   └── conf.d/
-│   │       ├── 00_path.fish       # PATH・Homebrew 設定
-│   │       ├── 10_completion.fish # ツール初期化（mise, zoxide等）
-│   │       ├── 20_abbr.fish       # abbreviation 定義
-│   │       ├── 30_eza.fish        # eza エイリアス
-│   │       └── 40_fzf.fish        # fzf キーバインド
-│   ├── lazygit/config.yml
-│   ├── jj/config.toml
-│   └── mise/config.toml
-├── Brewfile                       # 共通パッケージ（Mac/Linux）
-├── .chezmoiversion                # 必要な chezmoi の最小バージョン
-├── .chezmoitemplates/brew-shellenv
-└── .chezmoiscripts/               # run_* スクリプト
-```
+## 設計上の注意
 
-## 重要な設計上のポイント
+- starship の設定ファイルは直接管理しない。`home/.chezmoiscripts/run_once_after_35-setup-starship.sh.tmpl` がプリセットから生成する。
+- `~/.gitconfig` は直接管理しない（`[user]` を上書きしないため）。`run_onchange_after_55-setup-gitconfig.sh.tmpl` が `git config --global` で書く。設定の削除は手動。
+- テンプレートの変数（`is_wsl`、`is_mac`、`is_devcontainer`）は `home/.chezmoi.toml.tmpl` で定義する。
+- リポジトリから消したファイルは、適用先には残る。
 
-- **starship の設定は直接ファイル管理しない**。`.chezmoiscripts/run_once_after_35-setup-starship.sh.tmpl` が `starship preset gruvbox-rainbow` コマンドで生成する。プリセットを変えたいときはそのスクリプト冒頭のコメント `# preset: xxx` を書き換える（chezmoi がハッシュ変化を検知して再実行する）。
+## zsh の設定
 
-- **fish プラグインの追加・削除**は `dot_config/fish/fish_plugins` を編集するだけでよい。`run_onchange_after_50-fisher-sync.sh.tmpl` がファイルのハッシュを監視して自動で `fisher update` を実行する。
+- `home/dot_config/zsh/NN-*.zsh` は番号順に読み込まれる。追加するときは役割ごとに分ける。
+- zoxide と、入力候補・色付けのプラグインは順番に依存するので `dot_zshrc` の末尾に置く（`home/dot_zshrc`）。
 
-- **`.gitconfig` は chezmoi で直接管理しない**。ファイルごとコピーする方式だと `[user]` など環境固有の設定を chezmoi が上書きしてしまう問題があったため、delta・alias などの共通設定のみ `run_onchange_after_55-setup-gitconfig.sh.tmpl` が `git config --global` で個別に書き込む方式に変更した。`[user]` などの環境固有設定は各マシンで手動設定する。設定を削除したい場合は `git config --global --unset <key>` で手動対応が必要（スクリプト方式は追加・上書きのみで削除はできないため）。
-
-- **`.tmpl` ファイル**は chezmoi のテンプレート。`{{ if .is_wsl }}` / `{{ if .is_mac }}` で環境分岐している。変数は `.chezmoi.toml.tmpl` で定義。
-
-## Dev Container での注意点
-
-Dev Container 内には git リポジトリが **2つ** 存在する。混同しないこと。
-
-| パス | 用途 |
-|------|------|
-| `/workspaces/dotfiles作成/dotfiles/` | 開発用ワークスペース（編集・push する場所） |
-| `~/.local/share/chezmoi/` | chezmoi が実際に使うソースディレクトリ（GitHub から pull される） |
-
-**Claude（AI）は開発用ワークスペースだけを触ること。** `~/.local/share/chezmoi/` を直接操作すると `chezmoi update` が壊れる原因になる（過去に発生した事例: AI が chezmoi ソースディレクトリで直接ブランチを切り替えたため、削除済みブランチを参照し続けて `chezmoi update` が失敗した）。
-
-### `chezmoi update` が失敗した場合の復旧
+## 変更の確認
 
 ```bash
-# 原因確認（main 以外のブランチにいたら要修正）
-git -C $(chezmoi source-path) branch --show-current
-
-# 修正
-git -C $(chezmoi source-path) checkout main
-git -C $(chezmoi source-path) pull origin main
+./scripts/check-templates.sh   # テンプレートとスクリプト
+./scripts/lint.sh              # シェル、zsh、TOML、YAML
 ```
 
-## ブランチ・PR ルール
+CI のジョブ名は `main` の必須チェックに登録されている。名前を変える場合は、ブランチ保護も合わせて変える。
 
-このリポジトリは **main への直接 push が禁止**されており、すべての変更は PR 経由でマージする必要がある。また PR には CI（template 検証・shellcheck）のステータスチェックが必須。
-
-変更を加える際は必ず作業ブランチを切り、PR を作成してマージすること。
-
-## 作業フロー
-
-この Dev Container 環境には **`gh` CLI が使用可能**。PR の作成・マージはすべて `gh` コマンドで完結できる。
-
-```bash
-# 作業ブランチを切る（必ず main から）
-git checkout main && git pull
-git checkout -b feat/xxx  # または fix/xxx
-
-# コミット前に必ず現在のブランチを確認する
-git branch --show-current
-
-# 編集・コミット・push
-git add <files>
-git commit -m "feat: ..."
-git push -u origin feat/xxx
-
-# PR を作成
-gh pr create --title "タイトル" --body "説明"
-
-# CI 通過後に自動マージされるよう設定（推奨）
-gh pr merge <PR番号> --merge --auto
-# または CI 通過済みであれば即マージ
-gh pr merge <PR番号> --merge
-```
-
-`--auto` を付けると CI が通り次第自動でマージされる。CI 状況は `gh pr checks <PR番号>` で確認できる。
-
-> **ブランチ間違いに注意**: 複数の作業ブランチを並行して触るときは、コミット前に `git branch --show-current` で現在のブランチを必ず確認すること。間違えた場合は `git revert` で打ち消してから正しいブランチに `git cherry-pick` する。
-## 対応環境
-
-- macOS (Apple Silicon / Intel)
-- WSL2 (Windows)
-- Dev Container (Docker)
-
-## フォント
-
-フォントは dotfiles では管理しない。アイコン表示（eza、starship、lazygit）には Nerd Font が必要。
+`run_onchange_` と `run_once_` のスクリプトは、内容を変えると既存のマシンで再実行される。

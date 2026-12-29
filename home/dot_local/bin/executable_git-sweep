@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# リモート追跡ブランチが消えた（マージ済み PR の）ローカルブランチを削除する
+set -euo pipefail
+
+gone=$(git for-each-ref --format='%(refname:short) %(upstream:track)' refs/heads | awk '$2 == "[gone]" {print $1}')
+
+if [ -z "$gone" ]; then
+  echo "No gone branches found."
+  exit 0
+fi
+
+# -d（安全な削除）だけを使い、未マージ扱いのブランチは残す
+for b in $gone; do
+  if git branch -d "$b" 2>/dev/null; then
+    echo "✅ deleted $b"
+  else
+    echo "⚠️  $b: not fully merged — skipped (use 'git branch -D $b' to force)"
+  fi
+done

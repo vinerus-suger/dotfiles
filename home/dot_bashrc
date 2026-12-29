@@ -1,0 +1,17 @@
+# Homebrew PATH (Linux / WSL)
+if [ -d /home/linuxbrew/.linuxbrew ]; then
+  eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv bash)"
+fi
+
+# chsh が使えない環境（Dev Container など）では、対話シェルを zsh に切り替える
+case $- in
+  *i*)
+    if [ -z "$BASH_EXECUTION_STRING" ] && command -v zsh >/dev/null 2>&1 &&
+      [ "$(ps -o comm= -p "$PPID" 2>/dev/null)" != "zsh" ]; then
+      case $SHELL in
+        */zsh) ;;
+        *) exec zsh ;;
+      esac
+    fi
+    ;;
+esac

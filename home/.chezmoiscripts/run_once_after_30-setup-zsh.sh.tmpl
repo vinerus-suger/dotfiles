@@ -1,0 +1,27 @@
+#!/bin/bash
+# zsh をデフォルトシェルにする
+
+{{ template "brew-shellenv" . }}
+# OS 標準の zsh を優先する
+ZSH_PATH=""
+for p in /bin/zsh /usr/bin/zsh "$(command -v zsh)"; do
+  if [ -x "$p" ]; then ZSH_PATH="$p"; break; fi
+done
+if [ -z "$ZSH_PATH" ]; then
+  echo "zsh not found, skipping."
+  exit 0
+fi
+
+{{ if .is_mac -}}
+current=$(dscl . -read "/Users/$(id -un)" UserShell | awk '{print $2}')
+{{- else -}}
+current=$(getent passwd "$(id -un)" | cut -d: -f7)
+{{- end }}
+case $current in
+  */zsh) echo "zsh is already the default shell."; exit 0 ;;
+esac
+
+if ! grep -qx "$ZSH_PATH" /etc/shells; then
+  echo "$ZSH_PATH" | sudo tee -a /etc/shells || echo "Failed to update /etc/shells."
+fi
+sudo chsh -s "$ZSH_PATH" "$(id -un)" || echo "Failed to change the shell. Run: chsh -s $ZSH_PATH"
