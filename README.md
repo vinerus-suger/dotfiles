@@ -49,7 +49,7 @@ Dev Container では `postCreateCommand` でセットアップの 1 行目を実
 ```
 .
 ├── home/                  # ホームディレクトリに適用されるもの（chezmoi のソース）
-│   ├── .chezmoiscripts/   # 10: Homebrew / 20: パッケージ / 30: シェル
+│   ├── .chezmoiscripts/   # 10: Homebrew / 20: パッケージ / 30: シェル / 40: 移行
 │   ├── .chezmoitemplates/ # スクリプトの共通部品
 │   ├── dot_zshrc          # zsh の入口
 │   ├── dot_config/        # zsh、git、jj、lazygit、starship

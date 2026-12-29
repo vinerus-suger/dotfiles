@@ -1,5 +1,0 @@
-# bash の設定は、chsh が使えないことのある Dev Container でだけ配置する
-{{ if not .is_devcontainer }}
-.bashrc
-.bash_profile
-{{ end }}

@@ -27,6 +27,9 @@ jobs:
       - name: Install chezmoi
         run: sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "$HOME/.local/bin"
 
+      - name: Install zsh
+        run: sudo apt-get install -y zsh
+
       - name: Render and check templates
         run: |
           export PATH="$HOME/.local/bin:$PATH"
@@ -73,19 +76,18 @@ jobs:
           chezmoi --version
           echo "✅ chezmoi accessible"
 
-      - name: 主要ツールがインストールされているか
-        run: |
-          for c in uv nano jjui git-lfs; do
-            command -v "$c" || (echo "❌ $c missing" && exit 1)
-          done
+      - name: Brewfile のツールがそろっているか
+        run: brew bundle check --no-upgrade --verbose --file=Brewfile
 
+      # ランナーの PATH を引き継がず、配置した設定だけで PATH が通ることを確かめる
       - name: zsh の設定が読み込めるか
         run: |
           zsh -n "$HOME/.zshrc"
-          zsh -ic '
-            [[ $path == *$HOME/.local/bin* ]] || { echo "❌ ~/.local/bin not in PATH"; exit 1 }
+          env -i HOME="$HOME" PATH=/usr/bin:/bin TERM=xterm "$(command -v zsh)" -lic '
+            for c in brew starship jj dotfiles-doctor git-sweep; do
+              (( $+commands[$c] )) || { echo "❌ $c not found"; exit 1 }
+            done
             (( $+functions[_zsh_autosuggest_start] )) || { echo "❌ autosuggestions not loaded"; exit 1 }
-            (( $+commands[dotfiles-doctor] && $+commands[git-sweep] )) || { echo "❌ scripts missing"; exit 1 }
             echo "✅ zsh OK"
           '
 

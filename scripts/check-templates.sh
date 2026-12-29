@@ -6,6 +6,11 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 fail=0
 
+if [ -n "${CI:-}" ] && ! command -v zsh >/dev/null; then
+  echo "❌ zsh is required in CI"
+  exit 1
+fi
+
 for variant in "false false false" "true false false" "false true false" "false false true"; do
   read -r is_wsl is_mac is_devcontainer <<<"$variant"
   printf 'sourceDir = "%s"\n[data]\nis_wsl = %s\nis_mac = %s\nis_devcontainer = %s\n' \

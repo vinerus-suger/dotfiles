@@ -1,0 +1,46 @@
+#!/bin/bash
+# 以前のスクリプトが ~/.gitconfig に書いた値を消し、~/.config/git/config が効くようにする。
+# 値が当時のままのものだけを消す。全マシンで適用したら、このファイルは削除してよい。
+set -euo pipefail
+
+{{ template "brew-shellenv" . }}
+file="$HOME/.gitconfig"
+[ -f "$file" ] || exit 0
+
+drop() {
+  local key=$1 current value
+  current=$(git config --file "$file" --get-all "$key" 2>/dev/null) || return 0
+  shift
+  for value in "$@"; do
+    if [ "$current" = "$value" ]; then
+      git config --file "$file" --unset "$key"
+      return 0
+    fi
+  done
+}
+
+drop core.editor nano hx
+drop core.pager delta
+drop core.excludesfile "$HOME/.config/git/ignore"
+drop core.autocrlf false
+drop init.defaultbranch main
+drop interactive.difffilter "delta --color-only"
+drop delta.navigate true
+drop delta.light false
+drop delta.side-by-side true
+drop delta.line-numbers true
+drop merge.conflictstyle diff3
+drop diff.colormoved default
+drop alias.lg "log --oneline --graph --decorate --all"
+drop alias.st status
+drop alias.co checkout
+drop pull.rebase false
+drop fetch.prune true
+drop rerere.enabled true
+drop push.autosetupremote true
+drop filter.lfs.clean "git-lfs clean -- %f"
+drop filter.lfs.smudge "git-lfs smudge -- %f"
+drop filter.lfs.process "git-lfs filter-process"
+drop filter.lfs.required true
+drop credential.helper "/mnt/c/Program\\ Files/Git/mingw64/bin/git-credential-manager.exe" \
+  "/mnt/c/Program Files/Git/mingw64/bin/git-credential-manager.exe"
