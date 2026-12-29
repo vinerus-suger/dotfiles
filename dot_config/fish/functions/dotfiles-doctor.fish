@@ -127,23 +127,11 @@ function dotfiles-doctor --description "Check dotfiles installation status (Mac 
                 echo "❌ Homebrew not found"
                 set ng (math $ng + 1)
             end
-            # WezTerm app
-            if test -d /Applications/WezTerm.app
-                echo "✅ WezTerm.app installed"
-            else
-                echo "⚠️  WezTerm.app not in /Applications"
-            end
-            # Fonts (Library/Fonts に HackGen が入ってるか)
-            if count (find ~/Library/Fonts /Library/Fonts -maxdepth 1 -iname "*HackGen*" 2>/dev/null) > /dev/null
-                echo "✅ HackGen font installed"
-            else
-                echo "⚠️  HackGen font not found (brew install --cask font-hackgen-nerd)"
-            end
 
         case WSL
             echo ""
             echo "── WSL-specific ──"
-            # Windows interop ＋ ユーザーフォルダ・WezTerm同期チェック
+            # Windows interop ＋ ユーザーフォルダのチェック
             if command -q cmd.exe
                 echo "✅ Windows interop (cmd.exe) available"
                 set -l win_home_raw (cmd.exe /c echo %USERPROFILE% 2>/dev/null | tr -d '\r')
@@ -151,12 +139,6 @@ function dotfiles-doctor --description "Check dotfiles installation status (Mac 
                     set -l win_home (wslpath "$win_home_raw" 2>/dev/null)
                     if test -d "$win_home"
                         echo "✅ Windows user folder accessible: $win_home"
-                        if test -f "$win_home/.config/wezterm/wezterm.lua"
-                            echo "✅ WezTerm config synced to Windows side"
-                        else
-                            echo "⚠️  WezTerm config NOT synced to Windows side"
-                            echo "    → Run: chezmoi apply"
-                        end
                     else
                         echo "⚠️  Windows user folder not accessible"
                     end

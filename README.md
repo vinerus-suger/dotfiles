@@ -79,8 +79,7 @@ czcd  # chezmoi cd     （ソースディレクトリへ移動）
 
 chezmoi テンプレートで環境を判定し、WSL・macOS・Linux で異なる設定を自動適用します。
 
-- **WSL**: WezTerm の設定ファイルを Windows 側へ自動コピー（WSL からのシンボリックリンクは Windows 側アプリに認識されないため）
-- **macOS**: `Brewfile.mac` の cask（フォント・GUI アプリ）を追加インストール
+- **WSL**: クリップボード連携と Git の認証ヘルパーを設定
 
 ### 言語バージョンを mise で一元管理
 
@@ -173,7 +172,6 @@ VS Code で「Reopen in Container」を実行するとコンテナ起動時に `
 | dotfiles 管理 | chezmoi |
 | シェル | fish |
 | プロンプト | Starship |
-| ターミナル | WezTerm |
 | エディタ | Helix (ruff / pyright / shfmt) |
 | Git UI | lazygit |
 | Git diff viewer | git-delta |
@@ -213,7 +211,6 @@ dotfiles/
 ├── .gitignore
 ├── .github/workflows/test.yml  # CI（template検証・shellcheck）
 ├── Brewfile                 # 共通CLI（Mac/Linux両対応）
-├── Brewfile.mac             # Mac 専用（cask: フォント・GUIアプリ）
 ├── install.sh               # Dev Container 用ブートストラップ
 ├── run_onchange_after_55-setup-gitconfig.sh.tmpl  # git config --global で共通設定を書き込み（変更時に再実行）
 ├── dot_config/
@@ -224,7 +221,6 @@ dotfiles/
 │   │   ├── conf.d/00..50_*.fish
 │   │   └── functions/dotfiles-doctor.fish
 │   ├── starship.toml
-│   ├── wezterm/wezterm.lua.tmpl
 │   ├── helix/
 │   │   ├── config.toml
 │   │   └── languages.toml
@@ -234,7 +230,6 @@ dotfiles/
 ├── run_once_before_10-install-homebrew.sh.tmpl     # Homebrew 自身
 ├── run_onchange_before_20-install-packages.sh.tmpl # Brewfile 変更時に再実行
 ├── run_once_after_30-setup-fish.sh.tmpl            # fish を default shell に
-├── run_onchange_after_40-setup-wsl-symlinks.sh.tmpl # WSL: WezTerm 設定を Windows へコピー（変更時に再実行）
 ├── run_onchange_after_50-fisher-sync.sh.tmpl       # fish_plugins 変更時に再実行
 ├── run_once_after_60-install-bat-themes.sh.tmpl    # bat: Catppuccin テーマ
 └── .devcontainer/devcontainer.json

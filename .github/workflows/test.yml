@@ -62,7 +62,7 @@ jobs:
 
       - name: Verify file structure
         run: |
-          for f in Brewfile Brewfile.mac install.sh README.md .chezmoiignore; do
+          for f in Brewfile install.sh README.md .chezmoiignore; do
             test -f "$f" || (echo "❌ $f missing" && exit 1)
           done
           test -x install.sh || (echo "❌ install.sh not executable" && exit 1)

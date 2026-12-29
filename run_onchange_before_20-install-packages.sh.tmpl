@@ -1,8 +1,5 @@
 #!/bin/bash
 # Brewfile hash: {{ include "Brewfile" | sha256sum }}
-{{ if .is_mac -}}
-# Brewfile.mac hash: {{ include "Brewfile.mac" | sha256sum }}
-{{- end }}
 
 set -eo pipefail
 
@@ -34,13 +31,3 @@ if [ -f "$BREWFILE" ]; then
 else
   echo "Brewfile not found, skipping."
 fi
-
-{{ if .is_mac -}}
-BREWFILE_MAC="{{ .chezmoi.sourceDir }}/Brewfile.mac"
-if [ -f "$BREWFILE_MAC" ]; then
-  echo "Installing Mac-only packages from Brewfile.mac..."
-  brew bundle --file="$BREWFILE_MAC" --verbose 2>&1 | \
-    tr '\r' '\n' | \
-    grep --line-buffered -Ev '^[[:space:]]*#|^[[:space:]]*$'
-fi
-{{- end }}
