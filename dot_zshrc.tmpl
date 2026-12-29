@@ -1,0 +1,80 @@
+# ── PATH（Homebrew・ローカルバイナリ）──────────
+typeset -U path fpath
+path=("$HOME/.local/bin" $path)
+for brew_bin in /home/linuxbrew/.linuxbrew/bin/brew /opt/homebrew/bin/brew /usr/local/bin/brew; do
+  if [[ -x $brew_bin ]]; then
+    eval "$($brew_bin shellenv zsh)"
+    break
+  fi
+done
+unset brew_bin
+
+# ── エディタ・テーマ ──────────────────────────
+export EDITOR=nano
+export VISUAL=nano
+export BAT_THEME="Catppuccin Mocha"
+export EZA_COLORS="da=36"
+export EZA_ICON_SPACING=2
+{{- if .is_wsl }}
+
+# ── WSL 固有 ──────────────────────────────────
+(( $+commands[wslview] )) && export BROWSER=wslview
+alias pbcopy='clip.exe'
+alias pbpaste='powershell.exe -command Get-Clipboard'
+{{- end }}
+
+# ── 履歴 ──────────────────────────────────────
+HISTFILE="$HOME/.zsh_history"
+HISTSIZE=50000
+SAVEHIST=50000
+setopt share_history hist_ignore_all_dups hist_ignore_space hist_reduce_blanks
+
+# ── 補完 ──────────────────────────────────────
+[[ -n $HOMEBREW_PREFIX ]] && fpath=("$HOMEBREW_PREFIX/share/zsh/site-functions" $fpath)
+autoload -Uz compinit && compinit
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
+bindkey -e
+
+# ── ツールの初期化 ────────────────────────────
+(( $+commands[mise] )) && eval "$(mise activate zsh)"
+(( $+commands[starship] )) && eval "$(starship init zsh)"
+(( $+commands[chezmoi] )) && source <(chezmoi completion zsh)
+(( $+commands[jj] )) && source <(jj util completion zsh)
+
+# ── fzf（Ctrl+R: 履歴 / Ctrl+T: ファイル）─────
+export FZF_DEFAULT_COMMAND='fd --type f --hidden --exclude .git'
+export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+export FZF_DEFAULT_OPTS="--height 40% --layout=reverse --border \
+--color=bg+:#313244,bg:#1e1e2e,spinner:#f5e0dc,hl:#f38ba8 \
+--color=fg:#cdd6f4,header:#f38ba8,info:#cba6f7,pointer:#f5e0dc \
+--color=marker:#f5e0dc,fg+:#cdd6f4,prompt:#cba6f7,hl+:#f38ba8"
+(( $+commands[fzf] )) && source <(fzf --zsh)
+
+# ── エイリアス ────────────────────────────────
+alias ls='eza --icons=always'
+alias ll='eza -lah --icons=always --git'
+alias lt='eza --tree --icons=always -L 2'
+alias la='eza -a --icons=always'
+alias cat='bat'
+alias du='dust'
+alias lg='lazygit'
+alias ld='lazydocker'
+alias lj='jjui'
+alias jjl='jj log' jjs='jj status' jjd='jj diff' jjn='jj new'
+alias jji='jj git init --colocate' jjp='jj git push' jjf='jj git fetch'
+alias cz='chezmoi' cza='chezmoi apply' czd='chezmoi diff'
+alias cze='chezmoi edit' czu='chezmoi update' czcd='chezmoi cd'
+alias ..='cd ..' ...='cd ../..' ....='cd ../../..'
+
+# ── このマシンだけの設定 ──────────────────────
+[[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
+
+# ── zoxide（cd を置き換える）──────────────────
+(( $+commands[zoxide] )) && eval "$(zoxide init zsh --cmd cd)"
+
+# ── 入力候補と色付け（最後に読み込む）──────────
+for plugin in zsh-autosuggestions zsh-syntax-highlighting; do
+  [[ -r $HOMEBREW_PREFIX/share/$plugin/$plugin.zsh ]] && source "$HOMEBREW_PREFIX/share/$plugin/$plugin.zsh"
+done
+unset plugin

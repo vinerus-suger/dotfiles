@@ -3,6 +3,8 @@ brew "chezmoi"
 
 # ── Shell ────────────────────────────────────
 brew "fish"
+brew "zsh-autosuggestions"
+brew "zsh-syntax-highlighting"
 brew "starship"
 
 # ── GitHub CLI ───────────────────────────────
