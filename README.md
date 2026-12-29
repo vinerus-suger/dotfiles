@@ -37,6 +37,7 @@ du    # → dust（ディスク使用量をビジュアル表示）
 
 ```fish
 lg    # lazygit を起動（TUIでステージ・コミット・プッシュを一括操作）
+lj    # jjui を起動（Jujutsu の TUI）
 
 # git diff が delta で色付き表示（行内差分・シンタックスハイライト付き）
 git diff
@@ -176,7 +177,7 @@ VS Code で「Reopen in Container」を実行するとコンテナ起動時に `
 | エディタ | Helix (ruff / pyright / shfmt) |
 | Git UI | lazygit |
 | Git diff viewer | git-delta |
-| VCS | Jujutsu (jj) |
+| VCS | Jujutsu (jj) + jjui |
 | 言語バージョン管理 | mise |
 | Docker TUI | lazydocker |
 | ls 代替 | eza |

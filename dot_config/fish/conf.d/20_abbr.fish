@@ -10,6 +10,7 @@ abbr -a cat 'bat'
 # ── TUI ──────────────────────────────────────
 abbr -a lg  'lazygit'
 abbr -a ld  'lazydocker'
+abbr -a lj  'jjui'
 
 # ── Jujutsu ──────────────────────────────────
 abbr -a jjl  'jj log'
