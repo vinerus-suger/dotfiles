@@ -41,9 +41,5 @@ brew "git-lfs"   # 大容量ファイル管理（モデル重みデータ・デ�
 brew "uv"        # Python 本体とパッケージの管理
 # just は mise の内蔵タスクランナーで代替
 
-# ── 言語ツール（lint / format / LSP）───────────────
-brew "ruff"
-brew "pyright"   # Claude Code の pyright-lsp でも使う
-brew "shfmt"
+# ── シェルの lint───────────────
 brew "shellcheck" # CI と同じ検証をローカルでも実行できるように
-brew "prettier"   # Markdown / JS / TS フォーマッタ
