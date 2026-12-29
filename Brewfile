@@ -1,3 +1,6 @@
+# ── dotfiles 管理 ────────────────────────────
+brew "chezmoi"
+
 # ── Shell ────────────────────────────────────
 brew "fish"
 brew "starship"
@@ -25,7 +28,7 @@ brew "ripgrep"   # 高速 grep
 brew "dust"
 
 # ── Editor ────────────────────────────────────
-brew "helix"
+brew "nano"
 
 # ── Docker TUI ────────────────────────────────
 brew "lazydocker"
@@ -33,13 +36,12 @@ brew "lazydocker"
 # ── データサイエンス / ML ──────────────────────
 brew "jq"        # JSON 処理（API レスポンス・設定ファイル操作）
 brew "git-lfs"   # 大容量ファイル管理（モデル重みデータ・データセット）
-# uv は mise で管理（dot_config/mise/config.toml 参照）
+brew "uv"        # Python 本体とパッケージの管理
 # just は mise の内蔵タスクランナーで代替
 
-# ── 言語ツール（Helix LSP連携）───────────────
+# ── 言語ツール（lint / format / LSP）───────────────
 brew "ruff"
-brew "pyright"
+brew "pyright"   # Claude Code の pyright-lsp でも使う
 brew "shfmt"
 brew "shellcheck" # CI と同じ検証をローカルでも実行できるように
-brew "marksman"   # Markdown LSP
 brew "prettier"   # Markdown / JS / TS フォーマッタ

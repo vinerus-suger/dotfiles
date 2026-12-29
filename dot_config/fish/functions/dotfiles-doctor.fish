@@ -41,12 +41,11 @@ function dotfiles-doctor --description "Check dotfiles installation status (Mac 
         "CLI tools|fd|fd"                           \
         "CLI tools|ripgrep|rg"                      \
         "CLI tools|dust|dust"                       \
-        "Editor & LSP|helix|hx"                     \
+        "Editor & LSP|nano|nano"                      \
         "Editor & LSP|ruff|ruff"                    \
         "Editor & LSP|pyright|pyright-langserver"   \
         "Editor & LSP|shfmt|shfmt"                  \
         "Editor & LSP|shellcheck|shellcheck"        \
-        "Editor & LSP|marksman|marksman"            \
         "Editor & LSP|prettier|prettier"            \
         "Version managers|mise|mise"                \
         "Docker|lazydocker|lazydocker"              \

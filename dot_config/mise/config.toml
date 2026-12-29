@@ -1,10 +1,8 @@
 # mise のグローバル設定
 # プロジェクトディレクトリの .mise.toml が優先される
 
-[tools]
-python = "3.12"
-node   = "lts"
-uv     = "latest"  # brew ではなく mise で管理（バージョン管理・一元化のため）
+# グローバルではツールを指定しない（uv などは Homebrew で管理）。
+# 言語バージョンを固定したいプロジェクトは、そのプロジェクトの mise.toml に書く。
 
 [settings]
 auto_install    = true   # tools 配列の変更で自動インストール
