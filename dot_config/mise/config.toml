@@ -2,7 +2,7 @@
 # プロジェクトディレクトリの .mise.toml が優先される
 
 [tools]
-python = "3.12"
+python = "3.13"
 node   = "lts"
 uv     = "latest"  # brew ではなく mise で管理（バージョン管理・一元化のため）
 
