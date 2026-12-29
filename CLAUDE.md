@@ -20,18 +20,15 @@ dotfiles/
 │   │       ├── 30_eza.fish        # eza エイリアス
 │   │       ├── 40_fzf.fish        # fzf キーバインド
 │   │       └── 50_zoxide.fish     # zoxide 設定
-│   ├── wezterm/wezterm.lua.tmpl   # WezTerm 設定（Catppuccin Mocha）
 │   ├── helix/                     # Helix エディタ設定
 │   ├── lazygit/config.yml
 │   ├── jj/config.toml
 │   └── mise/config.toml
 ├── Brewfile                       # 共通パッケージ（Mac/Linux）
-├── Brewfile.mac                   # Mac 専用（cask フォント等）
 ├── run_once_before_10-install-homebrew.sh.tmpl
 ├── run_onchange_before_20-install-packages.sh.tmpl  # Brewfile 変更時に再実行
 ├── run_once_after_30-setup-fish.sh.tmpl             # fish をデフォルトシェルに
 ├── run_once_after_35-setup-starship.sh              # starship preset 適用
-├── run_onchange_after_40-setup-wsl-symlinks.sh.tmpl
 ├── run_onchange_after_50-fisher-sync.sh.tmpl        # fish_plugins 変更時に再実行
 ├── run_onchange_after_55-setup-gitconfig.sh.tmpl   # git config --global で共通設定を書き込み
 └── run_once_after_60-install-bat-themes.sh.tmpl
@@ -112,6 +109,4 @@ gh pr merge <PR番号> --merge
 
 ## フォント
 
-WezTerm: `HackGen35 Console NF` / `HackGenNerd Console`（ローカルにインストール済み）
-VSCode ターミナル: `Monaspace Neon NF`（ローカルにインストール済み）
-→ いずれも Nerd Font 対応。Powerline グリフ（セパレータ等）が表示される。
+フォントは dotfiles では管理しない。アイコン表示（eza、starship、lazygit）には Nerd Font が必要。

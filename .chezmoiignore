@@ -10,5 +10,4 @@ CLAUDE.md
 # ── スクリプトが参照する管理ファイル ─────────
 # これらは source 内では使うが、ホームディレクトリには置きたくない
 Brewfile
-Brewfile.mac
 install.sh
