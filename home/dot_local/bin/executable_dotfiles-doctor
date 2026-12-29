@@ -4,13 +4,29 @@ ng=0
 pass() { echo "✅ $1"; }
 fail() { echo "❌ $1"; ng=$((ng + 1)); }
 
-echo "── Packages (Brewfile) ──"
 repo=$(chezmoi execute-template '{{ .chezmoi.workingTree }}')
-if out=$(HOMEBREW_NO_AUTO_UPDATE=1 brew bundle check --no-upgrade --verbose --file="$repo/Brewfile" 2>&1); then
+
+echo "── Base packages ──"
+if [ "$(uname)" = Darwin ]; then
+  if HOMEBREW_NO_AUTO_UPDATE=1 brew bundle check --no-upgrade --file="$repo/Brewfile" >/dev/null 2>&1; then
+    pass "Brewfile"
+  else
+    fail "Brewfile (run: brew bundle --file=$repo/Brewfile)"
+  fi
+else
+  while IFS= read -r pkg; do
+    if dpkg -s "$pkg" >/dev/null 2>&1; then pass "$pkg"; else fail "$pkg (apt)"; fi
+  done <"$repo/packages/apt.txt"
+fi
+
+echo; echo "── mise tools ──"
+if ! command -v mise >/dev/null 2>&1; then
+  fail "mise"
+elif missing=$(cd "$HOME" && mise ls --missing 2>/dev/null) && [ -z "$missing" ]; then
   pass "all installed"
 else
-  echo "$out"
-  fail "missing packages (run: brew bundle --file=$repo/Brewfile)"
+  echo "$missing"
+  fail "missing tools (run: mise install)"
 fi
 
 echo; echo "── Git ──"

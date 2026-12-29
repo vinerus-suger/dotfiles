@@ -1,7 +1,29 @@
 #!/bin/bash
-# Brewfile が変わったら、足りないパッケージを導入する（更新は brew upgrade で行う）
-# Brewfile hash: {{ include "../Brewfile" | sha256sum }}
+# 土台のパッケージを導入する（CLI ツールは mise が入れる）
 set -euo pipefail
-
+{{ if .is_mac }}
+# Brewfile hash: {{ include "../Brewfile" | sha256sum }}
 {{ template "brew-shellenv" . }}
 brew bundle --no-upgrade --file="{{ .chezmoi.workingTree }}/Brewfile"
+{{- else }}
+# apt.txt hash: {{ include "../packages/apt.txt" | sha256sum }}
+SUDO=""
+if [ "$(id -u)" -ne 0 ]; then SUDO="sudo"; fi
+
+missing=()
+while IFS= read -r pkg; do
+  dpkg -s "$pkg" >/dev/null 2>&1 || missing+=("$pkg")
+done <"{{ .chezmoi.workingTree }}/packages/apt.txt"
+
+if [ "${#missing[@]}" -gt 0 ]; then
+  $SUDO apt-get update -q
+  $SUDO apt-get install -y "${missing[@]}"
+fi
+
+# mise は署名付きの apt リポジトリから入れる
+if ! command -v mise >/dev/null 2>&1; then
+  $SUDO extrepo enable mise
+  $SUDO apt-get update -q
+  $SUDO apt-get install -y mise
+fi
+{{- end }}

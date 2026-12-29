@@ -33,7 +33,7 @@ jobs:
       - name: Render and check templates
         run: |
           export PATH="$HOME/.local/bin:$PATH"
-          command -v shellcheck >/dev/null || brew install shellcheck
+          command -v shellcheck >/dev/null || sudo apt-get install -y shellcheck
           ./scripts/check-templates.sh
 
   lint:
@@ -62,29 +62,29 @@ jobs:
         run: ln -s "$GITHUB_WORKSPACE" ~/dotfiles
 
       - name: Run install.sh
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # mise の GitHub API 制限を避ける
         run: bash ~/dotfiles/install.sh
 
       - name: Set PATH for verification
         run: |
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-          echo "/home/linuxbrew/.linuxbrew/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.local/share/mise/shims" >> "$GITHUB_PATH"
           echo "/opt/homebrew/bin" >> "$GITHUB_PATH"
 
-      - name: chezmoi が ~/.local/bin 経由で使えるか
+      - name: mise のツールがそろっているか
         run: |
-          test -f "$HOME/.local/bin/chezmoi" || command -v chezmoi
-          chezmoi --version
-          echo "✅ chezmoi accessible"
-
-      - name: Brewfile のツールがそろっているか
-        run: brew bundle check --no-upgrade --verbose --file=Brewfile
+          cd "$HOME"
+          missing=$(mise ls --missing)
+          echo "$missing"
+          test -z "$missing"
 
       # ランナーの PATH を引き継がず、配置した設定だけで PATH が通ることを確かめる
       - name: zsh の設定が読み込めるか
         run: |
           zsh -n "$HOME/.zshrc"
           env -i HOME="$HOME" PATH=/usr/bin:/bin TERM=xterm "$(command -v zsh)" -lic '
-            for c in brew starship jj dotfiles-doctor git-sweep; do
+            for c in mise chezmoi uv starship jj delta eza rg dotfiles-doctor git-sweep; do
               (( $+commands[$c] )) || { echo "❌ $c not found"; exit 1 }
             done
             (( $+functions[_zsh_autosuggest_start] )) || { echo "❌ autosuggestions not loaded"; exit 1 }

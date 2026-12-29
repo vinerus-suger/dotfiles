@@ -11,8 +11,10 @@ chezmoi で管理する個人の dotfiles。`.chezmoiroot` により `home/` が
 ## 設計方針
 
 - 設定はスクリプトで書き込まず、ファイルとして `home/` に置く（消せば反映される）。
-- スクリプトは、ファイルでは表せないことだけに使う（Homebrew、パッケージ、デフォルトシェル）。
-- ツールの一覧は `Brewfile` だけに持つ。
+- スクリプトは、ファイルでは表せないことだけに使う（パッケージ、mise install、デフォルトシェル）。
+- Linux が基本、Mac は例外。
+- CLI ツールは mise（`home/dot_config/mise/config.toml.tmpl`、版を固定）。mise にない土台だけを `packages/apt.txt` と `Brewfile` に書き、両方をそろえる。
+- mise の設定ファイル名から `.tmpl` を外さない（リポジトリ内の設定として認識され、trust が必要になる）。
 - マシン固有の値（ユーザー情報、秘密情報）は管理しない。範囲は README.md の「管理する範囲」。
 - テンプレートの変数（`is_wsl`、`is_mac`、`is_devcontainer`）は `home/.chezmoi.toml.tmpl` で定義する。
 - `home/dot_config/starship.toml` は `starship preset gruvbox-rainbow` の出力。

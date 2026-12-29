@@ -12,6 +12,11 @@ unset f
 
 # ── 入力候補と色付け（最後に読み込む）──────────
 for plugin in zsh-autosuggestions zsh-syntax-highlighting; do
-  [[ -r $HOMEBREW_PREFIX/share/$plugin/$plugin.zsh ]] && source "$HOMEBREW_PREFIX/share/$plugin/$plugin.zsh"
+  for dir in /usr/share ${HOMEBREW_PREFIX:+$HOMEBREW_PREFIX/share}; do
+    if [[ -r $dir/$plugin/$plugin.zsh ]]; then
+      source $dir/$plugin/$plugin.zsh
+      break
+    fi
+  done
 done
-unset plugin
+unset plugin dir

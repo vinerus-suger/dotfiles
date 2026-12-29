@@ -1,37 +1,8 @@
-# 導入する CLI ツール。追加・削除はこのファイルだけを編集する。
-# 手元から消えるわけではないので、削除したものは必要に応じて brew uninstall する。
-
-# dotfiles と実行環境
-brew "chezmoi"
-brew "mise"                     # プロジェクトごとの版の固定
-brew "uv"                       # Python 本体とパッケージ
-
-# シェル
-brew "zsh" if OS.linux?
+# Mac の土台。Linux は packages/apt.txt。
+# CLI ツールは home/dot_config/mise/config.toml.tmpl に書く。
+brew "mise"
+brew "git"
+brew "git-lfs"
+brew "nano"                      # 標準の nano は pico なので入れ直す
 brew "zsh-autosuggestions"
 brew "zsh-syntax-highlighting"
-brew "starship"
-
-# Git / Jujutsu
-brew "git"
-brew "git-delta"
-brew "git-lfs"
-brew "gh"
-brew "lazygit"
-brew "jj"
-brew "jjui"
-
-# CLI
-brew "eza"
-brew "bat"
-brew "zoxide"
-brew "fzf"
-brew "fd"                       # fzf のファイル検索
-brew "ripgrep"
-brew "dust"
-brew "jq"
-brew "nano"
-brew "lazydocker"
-
-# このリポジトリの検査
-brew "shellcheck"

@@ -1,4 +1,6 @@
-# Homebrew PATH (Linux / WSL)
+export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:$PATH"
+
+# 以前入れた Homebrew があれば読み込む
 if [ -d /home/linuxbrew/.linuxbrew ]; then
   eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv bash)"
 fi

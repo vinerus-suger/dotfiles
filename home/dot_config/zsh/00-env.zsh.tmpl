@@ -1,13 +1,15 @@
-# ── PATH（Homebrew・ローカルバイナリ）──────────
+# ── PATH ──────────────────────────────────────
 typeset -U path fpath
-path=("$HOME/.local/bin" $path)
-for brew_bin in /home/linuxbrew/.linuxbrew/bin/brew /opt/homebrew/bin/brew /usr/local/bin/brew; do
+# Mac の土台は Homebrew。Linux に以前入れた Homebrew があれば、それも読み込む
+for brew_bin in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
   if [[ -x $brew_bin ]]; then
     eval "$($brew_bin shellenv zsh)"
     break
   fi
 done
 unset brew_bin
+# mise の shims を先頭に置き、非対話シェルでもツールを使えるようにする
+path=("$HOME/.local/share/mise/shims" "$HOME/.local/bin" $path)
 
 # ── エディタ・テーマ ──────────────────────────
 export EDITOR=nano

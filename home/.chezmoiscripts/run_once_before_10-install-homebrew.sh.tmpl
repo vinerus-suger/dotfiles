@@ -1,5 +1,6 @@
+{{ if .is_mac -}}
 #!/bin/bash
-# Homebrew がなければ導入する
+# Mac に Homebrew がなければ導入する
 set -euo pipefail
 
 {{ template "brew-shellenv" . }}
@@ -7,17 +8,7 @@ if command -v brew >/dev/null 2>&1; then
   exit 0
 fi
 
-# 対話できる端末では先にパスワードを入力しておく
-# （NONINTERACTIVE のインストーラーは sudo -n を使うため）
-if [ "$(id -u)" -ne 0 ] && [ -t 0 ]; then
-  sudo -v
-fi
-{{ if not .is_mac }}
-if command -v apt-get >/dev/null 2>&1; then
-  SUDO=""
-  if [ "$(id -u)" -ne 0 ]; then SUDO="sudo"; fi
-  $SUDO apt-get update -q
-  $SUDO apt-get install -y build-essential curl file git
-fi
-{{ end }}
+# NONINTERACTIVE のインストーラーは sudo -n を使うので、先にパスワードを入力しておく
+if [ -t 0 ]; then sudo -v; fi
 NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+{{- end }}

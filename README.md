@@ -6,7 +6,7 @@ macOS、WSL2、Dev Container 向けの個人設定。[chezmoi](https://www.chezm
 
 | 管理する | 管理しない |
 |---|---|
-| CLI ツールの導入（`Brewfile`） | GUI アプリ、フォント、ターミナルの設定 |
+| CLI ツール（mise、版を固定）と土台のパッケージ（apt / Mac は brew） | GUI アプリ、フォント、ターミナルの設定 |
 | zsh、starship、git、jj、lazygit の設定 | git と jj のユーザー情報（`~/.gitconfig` など） |
 | デフォルトシェルの切り替え | 言語の版（各プロジェクトの `mise.toml` や uv） |
 | 自作コマンド | 認証情報と秘密情報、エディタや AI ツールの本体 |
@@ -18,6 +18,8 @@ macOS、WSL2、Dev Container 向けの個人設定。[chezmoi](https://www.chezm
 ```bash
 sh -c "$(curl -fsLS get.chezmoi.io)" -- -b ~/.local/bin init --apply vinerus-suger
 ```
+
+Linux が基本で、Mac にも対応する。Linux は Ubuntu 22.04 以降を想定し、`sudo` を使う。
 
 既存の `~/.zshrc` と `~/.zprofile` は上書きされるので、必要な内容は先に `~/.zshrc.local` へ移す。
 実行後にユーザー情報を設定する。
@@ -44,18 +46,25 @@ Dev Container では `postCreateCommand` でセットアップの 1 行目を実
 | `dotfiles-doctor` | 導入状況の確認 |
 | `git sweep` | マージ済みのローカルブランチを削除 |
 
+## ツールの追加と更新
+
+- CLI ツール: `home/dot_config/mise/config.toml.tmpl`
+- 土台（mise にないもの）: `packages/apt.txt` と `Brewfile`
+- 版の更新: `mise outdated --bump` で確認して書き換える
+
 ## 構成
 
 ```
 .
 ├── home/                  # ホームディレクトリに適用されるもの（chezmoi のソース）
-│   ├── .chezmoiscripts/   # 10: Homebrew / 20: パッケージ / 30: シェル / 40: 移行
+│   ├── .chezmoiscripts/   # 10: Homebrew(Mac) / 20: 土台 / 25: mise / 30: シェル / 40: 移行
 │   ├── .chezmoitemplates/ # スクリプトの共通部品
 │   ├── dot_zshrc          # zsh の入口
 │   ├── dot_config/        # zsh、git、jj、lazygit、starship
 │   └── dot_local/bin/     # 自作コマンド
 ├── scripts/               # 検査（CI と手元で同じものを使う）
-├── Brewfile               # 導入するツール（一覧はこのファイルが正）
+├── packages/apt.txt       # Linux の土台
+├── Brewfile               # Mac の土台
 └── install.sh             # clone した場所から適用する
 ```
 

@@ -1,0 +1,9 @@
+ca-certificates
+curl
+extrepo
+git
+git-lfs
+nano
+zsh
+zsh-autosuggestions
+zsh-syntax-highlighting
