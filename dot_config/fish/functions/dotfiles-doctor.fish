@@ -41,12 +41,8 @@ function dotfiles-doctor --description "Check dotfiles installation status (Mac 
         "CLI tools|fd|fd"                           \
         "CLI tools|ripgrep|rg"                      \
         "CLI tools|dust|dust"                       \
-        "Editor & LSP|nano|nano"                      \
-        "Editor & LSP|ruff|ruff"                    \
-        "Editor & LSP|pyright|pyright-langserver"   \
-        "Editor & LSP|shfmt|shfmt"                  \
-        "Editor & LSP|shellcheck|shellcheck"        \
-        "Editor & LSP|prettier|prettier"            \
+        "Editor & lint|nano|nano"                      \
+        "Editor & lint|shellcheck|shellcheck"        \
         "Version managers|mise|mise"                \
         "Docker|lazydocker|lazydocker"              \
         "データサイエンス / ML|jq|jq"               \

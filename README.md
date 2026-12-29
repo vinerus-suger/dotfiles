@@ -162,7 +162,7 @@ VS Code で「Reopen in Container」を実行するとコンテナ起動時に `
 | プロンプト | Starship |
 | エディタ | nano |
 | Python | uv |
-| lint / format | ruff, pyright, shfmt, shellcheck, prettier |
+| lint | shellcheck |
 | Git UI | lazygit |
 | Git diff viewer | git-delta |
 | VCS | Jujutsu (jj) + jjui |
