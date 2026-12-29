@@ -1,24 +1,7 @@
 #!/bin/bash
+# Brewfile が変わったら、足りないパッケージを導入する（更新は brew upgrade で行う）
 # Brewfile hash: {{ include "../Brewfile" | sha256sum }}
+set -euo pipefail
 
-set -eo pipefail
-
-{{ template "brew-shellenv" . }}if ! command -v brew >/dev/null 2>&1; then
-  echo "Error: brew not found"
-  exit 1
-fi
-
-BREWFILE="{{ .chezmoi.workingTree }}/Brewfile"
-
-if [ -f "$BREWFILE" ]; then
-  echo "Installing packages from Brewfile..."
-  # --verbose: 各パッケージの進捗を表示
-  # tr + grep: \r で同一行を上書きする進捗バーが改行として表示される問題を解消
-  #   - tr '\r' '\n' : \r を \n に変換して行として分離
-  #   - grep -Ev ... : # で始まる行（####進捗バー）と空行を除外
-  brew bundle --file="$BREWFILE" --verbose 2>&1 | \
-    tr '\r' '\n' | \
-    grep --line-buffered -Ev '^[[:space:]]*#|^[[:space:]]*$'
-else
-  echo "Brewfile not found, skipping."
-fi
+{{ template "brew-shellenv" . }}
+brew bundle --no-upgrade --file="{{ .chezmoi.workingTree }}/Brewfile"

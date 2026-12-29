@@ -1,45 +1,37 @@
-# ── dotfiles 管理 ────────────────────────────
-brew "chezmoi"
+# 導入する CLI ツール。追加・削除はこのファイルだけを編集する。
+# 手元から消えるわけではないので、削除したものは必要に応じて brew uninstall する。
 
-# ── Shell ────────────────────────────────────
+# dotfiles と実行環境
+brew "chezmoi"
+brew "mise"                     # プロジェクトごとの版の固定
+brew "uv"                       # Python 本体とパッケージ
+
+# シェル
 brew "zsh" if OS.linux?
 brew "zsh-autosuggestions"
 brew "zsh-syntax-highlighting"
 brew "starship"
 
-# ── GitHub CLI ───────────────────────────────
-brew "gh"
-
-# ── Git / VCS ─────────────────────────────────
+# Git / Jujutsu
 brew "git"
-brew "git-delta"  # 高機能 diff viewer
+brew "git-delta"
+brew "git-lfs"
+brew "gh"
 brew "lazygit"
 brew "jj"
 brew "jjui"
 
-# ── Language version manager ──────────────────
-brew "mise"
-
-# ── CLI tools ─────────────────────────────────
+# CLI
 brew "eza"
 brew "bat"
 brew "zoxide"
 brew "fzf"
-brew "fd"        # fzf のファイル検索バックエンド
-brew "ripgrep"   # 高速 grep
+brew "fd"                       # fzf のファイル検索
+brew "ripgrep"
 brew "dust"
-
-# ── Editor ────────────────────────────────────
+brew "jq"
 brew "nano"
-
-# ── Docker TUI ────────────────────────────────
 brew "lazydocker"
 
-# ── データサイエンス / ML ──────────────────────
-brew "jq"        # JSON 処理（API レスポンス・設定ファイル操作）
-brew "git-lfs"   # 大容量ファイル管理（モデル重みデータ・データセット）
-brew "uv"        # Python 本体とパッケージの管理
-# just は mise の内蔵タスクランナーで代替
-
-# ── シェルの lint───────────────
-brew "shellcheck" # CI と同じ検証をローカルでも実行できるように
+# このリポジトリの検査
+brew "shellcheck"
