@@ -29,6 +29,3 @@ tags             = "green"
 git_head         = "blue"
 git_refs         = "blue"
 
-[lazyjj]
-highlight-color = "#323264"
-diff-format     = "color-words"
