@@ -4,6 +4,7 @@
 
 set -e
 
+{{ template "brew-shellenv" . }}
 {{ if not .is_mac -}}
 # Linux (WSL 含む): Homebrew が必要とする依存パッケージを先に入れる。
 # sudo が必要な処理をここでまとめて実行し、インストール途中でパスワードを
@@ -24,13 +25,5 @@ else
   echo "Homebrew はインストール済みです。スキップします。"
 fi
 
-# インストール直後は brew が PATH に通っていないのでこのスクリプト内では明示的にロード
-if ! command -v brew &>/dev/null; then
-  if [ -d /home/linuxbrew/.linuxbrew ]; then
-    eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-  elif [ -d /opt/homebrew ]; then
-    eval "$(/opt/homebrew/bin/brew shellenv)"
-  elif [ -d /usr/local/Homebrew ]; then
-    eval "$(/usr/local/bin/brew shellenv)"
-  fi
-fi
+# インストール直後は brew が PATH に通っていないので読み込む
+{{ template "brew-shellenv" . }}

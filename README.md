@@ -59,18 +59,6 @@ czu   # chezmoi update （リポジトリ更新＋適用を一発で）
 czcd  # chezmoi cd     （ソースディレクトリへ移動）
 ```
 
-### Helix エディタで LSP 補完が動く
-
-インストール直後から以下の言語で補完・診断・フォーマットが使えます。
-
-| 言語 | LSP / フォーマッタ |
-|---|---|
-| Python | pyright（型補完）+ ruff（linting / format） |
-| Shell | shfmt（フォーマット） |
-| Markdown | marksman（リンク補完）+ prettier（フォーマット） |
-
-設定済みの Helix テーマは Catppuccin Mocha。相対行番号・インデントガイド・インレイヒント・ソフトラップも有効。
-
 ### fish プラグインを追加するだけで自動同期される
 
 `dot_config/fish/fish_plugins` にプラグイン名を書くと、chezmoi がファイルの変更を検知して自動で `fisher update` を実行します。手動で `fisher install` を叩く必要はありません。
@@ -81,9 +69,9 @@ chezmoi テンプレートで環境を判定し、WSL・macOS・Linux で異な�
 
 - **WSL**: クリップボード連携と Git の認証ヘルパーを設定
 
-### 言語バージョンを mise で一元管理
+### Python は uv、言語バージョンの固定は mise
 
-mise を使って Python / Node.js / Ruby などをプロジェクトごとに切り替えられます。`.mise.toml` をリポジトリに置くだけでバージョンが固定されます。
+Python 本体とパッケージは uv で管理します。プロジェクトごとにバージョンを固定したい場合は、そのプロジェクトに `mise.toml` を置きます。
 
 ### 環境の健康診断ができる
 
@@ -172,7 +160,9 @@ VS Code で「Reopen in Container」を実行するとコンテナ起動時に `
 | dotfiles 管理 | chezmoi |
 | シェル | fish |
 | プロンプト | Starship |
-| エディタ | Helix (ruff / pyright / shfmt) |
+| エディタ | nano |
+| Python | uv |
+| lint / format | ruff, pyright, shfmt, shellcheck, prettier |
 | Git UI | lazygit |
 | Git diff viewer | git-delta |
 | VCS | Jujutsu (jj) + jjui |
@@ -185,7 +175,6 @@ VS Code で「Reopen in Container」を実行するとコンテナ起動時に `
 | ファイル検索 | fd |
 | 高速 grep | ripgrep |
 | ディスク使用量 | dust |
-| ping グラフ | gping |
 
 ## fish プラグイン（fisher）
 
@@ -200,19 +189,19 @@ VS Code で「Reopen in Container」を実行するとコンテナ起動時に `
 | decors/fish-colored-man | man ページに色付け |
 | gazorby/fish-abbreviation-tips | 省略形があるコマンドにヒント表示 |
 | meaningful-ooo/sponge | 失敗したコマンドを履歴から除外 |
-| oh-my-fish/plugin-foreign-env | bash/zsh の env ファイル読み込み |
 
 ## ディレクトリ構成
 
 ```
 dotfiles/
-├── .chezmoi.toml.tmpl       # 環境自動判定＆name/email プロンプト
+├── .chezmoi.toml.tmpl       # 環境の自動判定
 ├── .chezmoiignore
 ├── .gitignore
 ├── .github/workflows/test.yml  # CI（template検証・shellcheck）
 ├── Brewfile                 # 共通CLI（Mac/Linux両対応）
 ├── install.sh               # Dev Container 用ブートストラップ
-├── run_onchange_after_55-setup-gitconfig.sh.tmpl  # git config --global で共通設定を書き込み（変更時に再実行）
+├── .chezmoiversion          # 必要な chezmoi の最小バージョン
+├── .chezmoitemplates/       # 共通の部品（brew の読み込み）
 ├── dot_config/
 │   ├── git/ignore           # global gitignore
 │   ├── fish/
@@ -220,19 +209,17 @@ dotfiles/
 │   │   ├── fish_plugins
 │   │   ├── conf.d/00..50_*.fish
 │   │   └── functions/dotfiles-doctor.fish
-│   ├── starship.toml
-│   ├── helix/
-│   │   ├── config.toml
-│   │   └── languages.toml
 │   ├── mise/config.toml
 │   ├── jj/config.toml
 │   └── lazygit/config.yml
-├── run_once_before_10-install-homebrew.sh.tmpl     # Homebrew 自身
-├── run_onchange_before_20-install-packages.sh.tmpl # Brewfile 変更時に再実行
-├── run_once_after_30-setup-fish.sh.tmpl            # fish を default shell に
-├── run_onchange_after_50-fisher-sync.sh.tmpl       # fish_plugins 変更時に再実行
-├── run_once_after_60-install-bat-themes.sh.tmpl    # bat: Catppuccin テーマ
-└── .devcontainer/devcontainer.json
+└── .chezmoiscripts/
+    ├── run_once_before_10-install-homebrew.sh.tmpl      # Homebrew 自身
+    ├── run_onchange_before_20-install-packages.sh.tmpl  # Brewfile 変更時に再実行
+    ├── run_once_after_30-setup-fish.sh.tmpl             # fish を default shell に
+    ├── run_once_after_35-setup-starship.sh.tmpl         # starship preset
+    ├── run_onchange_after_45-mise-trust-source.sh.tmpl  # mise の trust
+    ├── run_onchange_after_50-fisher-sync.sh.tmpl        # fish_plugins 変更時に再実行
+    └── run_onchange_after_55-setup-gitconfig.sh.tmpl    # git config --global
 ```
 
 ## 日常運用

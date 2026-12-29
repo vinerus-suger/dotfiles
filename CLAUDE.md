@@ -18,25 +18,19 @@ dotfiles/
 │   │       ├── 10_completion.fish # ツール初期化（mise, zoxide等）
 │   │       ├── 20_abbr.fish       # abbreviation 定義
 │   │       ├── 30_eza.fish        # eza エイリアス
-│   │       ├── 40_fzf.fish        # fzf キーバインド
-│   │       └── 50_zoxide.fish     # zoxide 設定
-│   ├── helix/                     # Helix エディタ設定
+│   │       └── 40_fzf.fish        # fzf キーバインド
 │   ├── lazygit/config.yml
 │   ├── jj/config.toml
 │   └── mise/config.toml
 ├── Brewfile                       # 共通パッケージ（Mac/Linux）
-├── run_once_before_10-install-homebrew.sh.tmpl
-├── run_onchange_before_20-install-packages.sh.tmpl  # Brewfile 変更時に再実行
-├── run_once_after_30-setup-fish.sh.tmpl             # fish をデフォルトシェルに
-├── run_once_after_35-setup-starship.sh              # starship preset 適用
-├── run_onchange_after_50-fisher-sync.sh.tmpl        # fish_plugins 変更時に再実行
-├── run_onchange_after_55-setup-gitconfig.sh.tmpl   # git config --global で共通設定を書き込み
-└── run_once_after_60-install-bat-themes.sh.tmpl
+├── .chezmoiversion                # 必要な chezmoi の最小バージョン
+├── .chezmoitemplates/brew-shellenv
+└── .chezmoiscripts/               # run_* スクリプト
 ```
 
 ## 重要な設計上のポイント
 
-- **starship の設定は直接ファイル管理しない**。`run_once_after_35-setup-starship.sh` が `starship preset gruvbox-rainbow` コマンドで生成する。プリセットを変えたいときはそのスクリプト冒頭のコメント `# preset: xxx` を書き換える（chezmoi がハッシュ変化を検知して再実行する）。
+- **starship の設定は直接ファイル管理しない**。`.chezmoiscripts/run_once_after_35-setup-starship.sh.tmpl` が `starship preset gruvbox-rainbow` コマンドで生成する。プリセットを変えたいときはそのスクリプト冒頭のコメント `# preset: xxx` を書き換える（chezmoi がハッシュ変化を検知して再実行する）。
 
 - **fish プラグインの追加・削除**は `dot_config/fish/fish_plugins` を編集するだけでよい。`run_onchange_after_50-fisher-sync.sh.tmpl` がファイルのハッシュを監視して自動で `fisher update` を実行する。
 

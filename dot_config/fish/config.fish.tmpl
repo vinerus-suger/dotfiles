@@ -2,23 +2,20 @@
 set -g fish_greeting ""
 
 # ── エディタ ──────────────────────────────────
-set -gx EDITOR hx
-set -gx VISUAL hx
+set -gx EDITOR nano
+set -gx VISUAL nano
 
 # ── bat テーマ ────────────────────────────────
 set -gx BAT_THEME "Catppuccin Mocha"
 
 # ── WSL 固有 ──────────────────────────────────
 {{ if .is_wsl -}}
-set -gx BROWSER wslview
+if command -q wslview
+    set -gx BROWSER wslview
+end
 # Windows 側クリップボード連携
 alias pbcopy  'clip.exe'
 alias pbpaste 'powershell.exe -command Get-Clipboard'
-{{- end }}
-
-# ── Mac 固有 ──────────────────────────────────
-{{ if .is_mac -}}
-# Mac 固有の設定があればここに追加
 {{- end }}
 
 # ── fzf キーバインド（conf.d より後に実行して上書きを防ぐ）─

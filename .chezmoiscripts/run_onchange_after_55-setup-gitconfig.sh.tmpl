@@ -1,9 +1,14 @@
 #!/bin/sh
 
-git config --global core.editor hx
+{{ template "brew-shellenv" . }}
+git config --global core.editor nano
 git config --global core.pager delta
 git config --global core.excludesfile ~/.config/git/ignore
 git config --global core.autocrlf false
+
+if command -v git-lfs >/dev/null 2>&1; then
+  git lfs install --skip-repo
+fi
 
 git config --global init.defaultBranch main
 
@@ -29,5 +34,5 @@ git config --global rerere.enabled true
 git config --global push.autoSetupRemote true
 
 {{ if .is_wsl -}}
-git config --global credential.helper "/mnt/c/Program Files/Git/mingw64/bin/git-credential-manager.exe"
+git config --global credential.helper "/mnt/c/Program\\ Files/Git/mingw64/bin/git-credential-manager.exe"
 {{- end }}

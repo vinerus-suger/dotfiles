@@ -9,6 +9,6 @@ if ! command -v chezmoi &>/dev/null; then
 fi
 
 echo "Running chezmoi init --apply..."
-chezmoi init --apply --source ~/dotfiles
+chezmoi init --apply --source "$(cd "$(dirname "$0")" && pwd)"
 
 echo "Done!"

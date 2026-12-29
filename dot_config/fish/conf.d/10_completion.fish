@@ -15,6 +15,7 @@ if command -q starship
 end
 
 if command -q zoxide
+    # cd を置き換える。cdi で fzf から選択できる
     zoxide init fish --cmd cd | source
 end
 

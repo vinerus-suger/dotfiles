@@ -18,7 +18,7 @@ jobs:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Install chezmoi
         run: sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "$HOME/.local/bin"
@@ -60,6 +60,21 @@ jobs:
           done < <(find . -name "*.tmpl" -not -path "./.git/*")
           exit $fail
 
+      - name: ShellCheck rendered scripts
+        if: runner.os == 'Linux'
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          fail=0
+          for wsl in false true; do
+            sed -i "s/is_wsl *=.*/is_wsl = ${wsl}/" "$HOME/.config/chezmoi/chezmoi.toml"
+            for tmpl in .chezmoiscripts/*.tmpl; do
+              echo "── ShellCheck: $tmpl (is_wsl=${wsl})"
+              chezmoi execute-template < "$tmpl" > /tmp/rendered.sh
+              shellcheck --severity=warning /tmp/rendered.sh || fail=1
+            done
+          done
+          exit $fail
+
       - name: Verify file structure
         run: |
           for f in Brewfile install.sh README.md .chezmoiignore; do
@@ -72,10 +87,10 @@ jobs:
     name: Lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: ShellCheck (.sh files)
-        uses: ludeeus/action-shellcheck@2.0.0
+        uses: ludeeus/action-shellcheck@00cae500b08a931fb5698e11e79bfbd38e612a38 # 2.0.0
         with:
           # fish 設定は ShellCheck の対象外、.tmpl は構文が違うので別途検証済み
           ignore_paths: dot_config
@@ -134,7 +149,7 @@ jobs:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Link checkout to ~/dotfiles
         run: ln -s "$GITHUB_WORKSPACE" ~/dotfiles
@@ -153,6 +168,12 @@ jobs:
           test -f "$HOME/.local/bin/chezmoi" || command -v chezmoi
           chezmoi --version
           echo "✅ chezmoi accessible"
+
+      - name: 主要ツールがインストールされているか
+        run: |
+          for c in uv nano jjui git-lfs; do
+            command -v "$c" || (echo "❌ $c missing" && exit 1)
+          done
 
       - name: fish がインストールされているか
         run: |
