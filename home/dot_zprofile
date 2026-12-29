@@ -1,0 +1,2 @@
+# ログインシェル（非対話を含む）でも PATH とエディタを使えるようにする
+source ~/.config/zsh/00-env.zsh

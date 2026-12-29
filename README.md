@@ -1,6 +1,17 @@
 # dotfiles
 
-macOS、WSL2、Dev Container 向けの設定。[chezmoi](https://www.chezmoi.io/) で管理する。
+macOS、WSL2、Dev Container 向けの個人設定。[chezmoi](https://www.chezmoi.io/) で管理する。
+
+## 管理する範囲
+
+| 管理する | 管理しない |
+|---|---|
+| CLI ツールの導入（`Brewfile`） | GUI アプリ、フォント、ターミナルの設定 |
+| zsh、starship、git、jj、lazygit の設定 | git と jj のユーザー情報（`~/.gitconfig` など） |
+| デフォルトシェルの切り替え | 言語の版（各プロジェクトの `mise.toml` や uv） |
+| 自作コマンド | 認証情報と秘密情報、エディタや AI ツールの本体 |
+
+このマシンだけの設定は `~/.zshrc.local` と `~/.gitconfig` に書く。どちらも上書きしない。
 
 ## セットアップ
 
@@ -8,10 +19,8 @@ macOS、WSL2、Dev Container 向けの設定。[chezmoi](https://www.chezmoi.io/
 sh -c "$(curl -fsLS get.chezmoi.io)" -- -b ~/.local/bin init --apply vinerus-suger
 ```
 
-Homebrew の導入、パッケージの導入、zsh への切り替え、設定の配置まで行う。
-既存の `~/.zshrc` は上書きされるので、必要な内容は先に `~/.zshrc.local` へ移す。
-
-実行後に、ユーザー情報を設定する。
+既存の `~/.zshrc` と `~/.zprofile` は上書きされるので、必要な内容は先に `~/.zshrc.local` へ移す。
+実行後にユーザー情報を設定する。
 
 ```bash
 git config --global user.name  "Your Name"
@@ -20,8 +29,7 @@ jj config set --user user.name  "Your Name"
 jj config set --user user.email "you@example.com"
 ```
 
-Dev Container では、`postCreateCommand` で上の 1 行目を実行する。
-
+Dev Container では `postCreateCommand` でセットアップの 1 行目を実行する。
 アイコンの表示には、ターミナル側に [Nerd Font](https://www.nerdfonts.com/) が必要。
 
 ## 日常の使い方
@@ -36,24 +44,19 @@ Dev Container では、`postCreateCommand` で上の 1 行目を実行する。
 | `dotfiles-doctor` | 導入状況の確認 |
 | `git sweep` | マージ済みのローカルブランチを削除 |
 
-このマシンだけの設定は `~/.zshrc.local` に書く。
-
 ## 構成
 
 ```
 .
 ├── home/                  # ホームディレクトリに適用されるもの（chezmoi のソース）
-│   ├── .chezmoiscripts/   # 適用時に実行するスクリプト
+│   ├── .chezmoiscripts/   # 10: Homebrew / 20: パッケージ / 30: シェル
 │   ├── .chezmoitemplates/ # スクリプトの共通部品
 │   ├── dot_zshrc          # zsh の入口
-│   ├── dot_config/        # zsh、git、jj、lazygit、mise
+│   ├── dot_config/        # zsh、git、jj、lazygit、starship
 │   └── dot_local/bin/     # 自作コマンド
-├── scripts/               # 検査用（CI と手元で同じものを使う）
+├── scripts/               # 検査（CI と手元で同じものを使う）
 ├── Brewfile               # 導入するツール（一覧はこのファイルが正）
 └── install.sh             # clone した場所から適用する
 ```
-
-starship の設定は、`starship preset gruvbox-rainbow` で生成する。
-Python は uv で管理し、言語の版を固定したいプロジェクトには `mise.toml` を置く。
 
 このリポジトリは公開している。秘密情報は入れない。

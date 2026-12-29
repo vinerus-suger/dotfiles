@@ -6,11 +6,11 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 fail=0
 
-for variant in "false false" "true false" "false true"; do
-  read -r is_wsl is_mac <<<"$variant"
-  printf 'sourceDir = "%s"\n[data]\nis_wsl = %s\nis_mac = %s\nis_devcontainer = false\n' \
-    "$repo" "$is_wsl" "$is_mac" >"$tmp/chezmoi.toml"
-  echo "── is_wsl=$is_wsl is_mac=$is_mac"
+for variant in "false false false" "true false false" "false true false" "false false true"; do
+  read -r is_wsl is_mac is_devcontainer <<<"$variant"
+  printf 'sourceDir = "%s"\n[data]\nis_wsl = %s\nis_mac = %s\nis_devcontainer = %s\n' \
+    "$repo" "$is_wsl" "$is_mac" "$is_devcontainer" >"$tmp/chezmoi.toml"
+  echo "── is_wsl=$is_wsl is_mac=$is_mac is_devcontainer=$is_devcontainer"
 
   while IFS= read -r tmpl; do
     case $tmpl in */.chezmoi.toml.tmpl) continue ;; esac
@@ -24,6 +24,11 @@ for variant in "false false" "true false" "false true"; do
       *.zsh.tmpl) command -v zsh >/dev/null && { zsh -n "$tmp/out" || fail=1; } ;;
     esac
   done < <(find "$repo/home" -name '*.tmpl')
+
+  # git が読める形式か確認する
+  chezmoi --config "$tmp/chezmoi.toml" --source "$repo" execute-template \
+    <"$repo/home/dot_config/git/config.tmpl" >"$tmp/gitconfig"
+  git config --file "$tmp/gitconfig" --list >/dev/null || fail=1
 done
 
 chezmoi --source "$repo" execute-template --init <"$repo/home/.chezmoi.toml.tmpl" >/dev/null || fail=1

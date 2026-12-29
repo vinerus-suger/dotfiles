@@ -79,12 +79,6 @@ jobs:
             command -v "$c" || (echo "❌ $c missing" && exit 1)
           done
 
-      - name: starship.toml が生成されているか
-        run: |
-          test -f "$HOME/.config/starship.toml" \
-            && echo "✅ starship.toml exists" \
-            || (echo "❌ starship.toml missing"; exit 1)
-
       - name: zsh の設定が読み込めるか
         run: |
           zsh -n "$HOME/.zshrc"
@@ -95,12 +89,12 @@ jobs:
             echo "✅ zsh OK"
           '
 
-      - name: mise が chezmoi ソースを trust しているか
+      - name: git の設定が読み込まれるか
         run: |
-          cd ~/dotfiles/home/dot_config
-          if mise config ls 2>&1 | grep -q "not trusted"; then
-            echo "❌ mise still shows 'not trusted' in dotfiles source dir"
-            mise config ls 2>&1
-            exit 1
-          fi
-          echo "✅ mise trust OK"
+          test "$(cd "$HOME" && git config core.pager)" = delta
+
+      - name: 適用先がソースと一致するか
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          chezmoi verify
+          echo "✅ chezmoi verify OK"

@@ -1,0 +1,40 @@
+# 共通の git 設定。ユーザー名などマシン固有の設定は ~/.gitconfig に書く（そちらが優先される）。
+[core]
+	editor = nano
+	pager = delta
+	autocrlf = false
+[init]
+	defaultBranch = main
+[interactive]
+	diffFilter = delta --color-only
+[delta]
+	navigate = true
+	light = false
+	side-by-side = true
+	line-numbers = true
+[merge]
+	conflictstyle = diff3
+[diff]
+	colorMoved = default
+[pull]
+	rebase = false
+[fetch]
+	prune = true
+[rerere]
+	enabled = true
+[push]
+	autoSetupRemote = true
+[alias]
+	lg = log --oneline --graph --decorate --all
+	st = status
+	co = checkout
+[filter "lfs"]
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+	required = true
+{{- if .is_wsl }}
+[credential]
+	# Windows 側の Git Credential Manager を使う
+	helper = /mnt/c/Program\\ Files/Git/mingw64/bin/git-credential-manager.exe
+{{- end }}

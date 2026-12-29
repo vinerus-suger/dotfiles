@@ -8,7 +8,7 @@
   {{- $is_mac = true -}}
 {{- end -}}
 
-{{- if or (env "REMOTE_CONTAINERS") (env "CODESPACES") -}}
+{{- if or (env "REMOTE_CONTAINERS") (env "CODESPACES") (stat "/.dockerenv") -}}
   {{- $is_devcontainer = true -}}
 {{- end -}}
 
