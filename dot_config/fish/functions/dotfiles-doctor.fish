@@ -33,7 +33,6 @@ function dotfiles-doctor --description "Check dotfiles installation status (Mac 
         "Git / VCS|delta|delta"                     \
         "Git / VCS|lazygit|lazygit"                 \
         "Git / VCS|jj|jj"                           \
-        "Git / VCS|lazyjj|lazyjj"                   \
         "CLI tools|eza|eza"                         \
         "CLI tools|bat|bat"                         \
         "CLI tools|zoxide|zoxide"                   \

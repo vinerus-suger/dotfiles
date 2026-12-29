@@ -10,7 +10,6 @@ brew "git"
 brew "git-delta"  # 高機能 diff viewer
 brew "lazygit"
 brew "jj"
-brew "lazyjj"
 
 # ── Language version manager ──────────────────
 brew "mise"
