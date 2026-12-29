@@ -8,7 +8,7 @@ check() { echo "── $1"; shift; "$@" || fail=1; }
 command -v shellcheck >/dev/null && check shellcheck shellcheck --severity=warning \
   install.sh scripts/*.sh home/dot_local/bin/*
 if command -v zsh >/dev/null; then
-  for f in home/dot_zshrc home/dot_config/zsh/*.zsh; do check "zsh -n $f" zsh -n "$f"; done
+  for f in home/dot_zshrc home/dot_zprofile home/dot_config/zsh/*.zsh; do check "zsh -n $f" zsh -n "$f"; done
 fi
 while IFS= read -r f; do
   check "toml $f" python3 -c 'import sys, tomllib; tomllib.load(open(sys.argv[1], "rb"))' "$f"

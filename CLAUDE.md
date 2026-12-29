@@ -8,11 +8,16 @@ chezmoi で管理する個人の dotfiles。`.chezmoiroot` により `home/` が
 - `~/.local/share/chezmoi/` でブランチを切ったり編集したりしない（`chezmoi update` が壊れる）。別の場所に clone して作業する。
 - `main` への直接 push は禁止。ブランチを切って PR を作り、CI が通ってからマージする。
 
-## 設計上の注意
+## 設計方針
 
-- starship の設定ファイルは直接管理しない。`home/.chezmoiscripts/run_once_after_35-setup-starship.sh.tmpl` がプリセットから生成する。
-- `~/.gitconfig` は直接管理しない（`[user]` を上書きしないため）。`run_onchange_after_55-setup-gitconfig.sh.tmpl` が `git config --global` で書く。設定の削除は手動。
+- 設定はスクリプトで書き込まず、ファイルとして `home/` に置く（消せば反映される）。
+- スクリプトは、ファイルでは表せないことだけに使う（パッケージ、mise install、デフォルトシェル）。
+- Linux が基本、Mac は例外。
+- CLI ツールは mise（`home/dot_config/mise/config.toml.tmpl`、版を固定）。mise にない土台だけを `packages/apt.txt` と `Brewfile` に書き、両方をそろえる。
+- mise の設定ファイル名から `.tmpl` を外さない（リポジトリ内の設定として認識され、trust が必要になる）。
+- マシン固有の値（ユーザー情報、秘密情報）は管理しない。範囲は README.md の「管理する範囲」。
 - テンプレートの変数（`is_wsl`、`is_mac`、`is_devcontainer`）は `home/.chezmoi.toml.tmpl` で定義する。
+- `home/dot_config/starship.toml` は `starship preset gruvbox-rainbow` の出力。
 - リポジトリから消したファイルは、適用先には残る。
 
 ## zsh の設定

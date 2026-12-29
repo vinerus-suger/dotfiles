@@ -1,24 +1,29 @@
 #!/bin/bash
+# 土台のパッケージを導入する（CLI ツールは mise が入れる）
+set -euo pipefail
+{{ if .is_mac }}
 # Brewfile hash: {{ include "../Brewfile" | sha256sum }}
+{{ template "brew-shellenv" . }}
+brew bundle --no-upgrade --file="{{ .chezmoi.workingTree }}/Brewfile"
+{{- else }}
+# apt.txt hash: {{ include "../packages/apt.txt" | sha256sum }}
+SUDO=""
+if [ "$(id -u)" -ne 0 ]; then SUDO="sudo"; fi
 
-set -eo pipefail
+missing=()
+while IFS= read -r pkg; do
+  dpkg -s "$pkg" >/dev/null 2>&1 || missing+=("$pkg")
+done <"{{ .chezmoi.workingTree }}/packages/apt.txt"
 
-{{ template "brew-shellenv" . }}if ! command -v brew >/dev/null 2>&1; then
-  echo "Error: brew not found"
-  exit 1
+if [ "${#missing[@]}" -gt 0 ]; then
+  $SUDO apt-get update -q
+  $SUDO apt-get install -y "${missing[@]}"
 fi
 
-BREWFILE="{{ .chezmoi.workingTree }}/Brewfile"
-
-if [ -f "$BREWFILE" ]; then
-  echo "Installing packages from Brewfile..."
-  # --verbose: 各パッケージの進捗を表示
-  # tr + grep: \r で同一行を上書きする進捗バーが改行として表示される問題を解消
-  #   - tr '\r' '\n' : \r を \n に変換して行として分離
-  #   - grep -Ev ... : # で始まる行（####進捗バー）と空行を除外
-  brew bundle --file="$BREWFILE" --verbose 2>&1 | \
-    tr '\r' '\n' | \
-    grep --line-buffered -Ev '^[[:space:]]*#|^[[:space:]]*$'
-else
-  echo "Brewfile not found, skipping."
+# mise は署名付きの apt リポジトリから入れる
+if ! command -v mise >/dev/null 2>&1; then
+  $SUDO extrepo enable mise
+  $SUDO apt-get update -q
+  $SUDO apt-get install -y mise
 fi
+{{- end }}

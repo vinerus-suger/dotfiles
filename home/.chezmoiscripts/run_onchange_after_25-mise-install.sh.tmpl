@@ -1,0 +1,8 @@
+#!/bin/bash
+# mise のツールを導入する
+# config hash: {{ include "dot_config/mise/config.toml.tmpl" | sha256sum }}
+set -euo pipefail
+
+{{ template "brew-shellenv" . }}
+cd "$HOME"
+mise install --yes

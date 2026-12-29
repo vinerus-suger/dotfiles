@@ -27,10 +27,13 @@ jobs:
       - name: Install chezmoi
         run: sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "$HOME/.local/bin"
 
+      - name: Install zsh
+        run: sudo apt-get install -y zsh
+
       - name: Render and check templates
         run: |
           export PATH="$HOME/.local/bin:$PATH"
-          command -v shellcheck >/dev/null || brew install shellcheck
+          command -v shellcheck >/dev/null || sudo apt-get install -y shellcheck
           ./scripts/check-templates.sh
 
   lint:
@@ -59,48 +62,41 @@ jobs:
         run: ln -s "$GITHUB_WORKSPACE" ~/dotfiles
 
       - name: Run install.sh
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # mise の GitHub API 制限を避ける
         run: bash ~/dotfiles/install.sh
 
       - name: Set PATH for verification
         run: |
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-          echo "/home/linuxbrew/.linuxbrew/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.local/share/mise/shims" >> "$GITHUB_PATH"
           echo "/opt/homebrew/bin" >> "$GITHUB_PATH"
 
-      - name: chezmoi が ~/.local/bin 経由で使えるか
+      - name: mise のツールがそろっているか
         run: |
-          test -f "$HOME/.local/bin/chezmoi" || command -v chezmoi
-          chezmoi --version
-          echo "✅ chezmoi accessible"
+          cd "$HOME"
+          missing=$(mise ls --missing)
+          echo "$missing"
+          test -z "$missing"
 
-      - name: 主要ツールがインストールされているか
-        run: |
-          for c in uv nano jjui git-lfs; do
-            command -v "$c" || (echo "❌ $c missing" && exit 1)
-          done
-
-      - name: starship.toml が生成されているか
-        run: |
-          test -f "$HOME/.config/starship.toml" \
-            && echo "✅ starship.toml exists" \
-            || (echo "❌ starship.toml missing"; exit 1)
-
+      # ランナーの PATH を引き継がず、配置した設定だけで PATH が通ることを確かめる
       - name: zsh の設定が読み込めるか
         run: |
           zsh -n "$HOME/.zshrc"
-          zsh -ic '
-            [[ $path == *$HOME/.local/bin* ]] || { echo "❌ ~/.local/bin not in PATH"; exit 1 }
+          env -i HOME="$HOME" PATH=/usr/bin:/bin TERM=xterm "$(command -v zsh)" -lic '
+            for c in mise chezmoi uv starship jj delta eza rg dotfiles-doctor git-sweep; do
+              (( $+commands[$c] )) || { echo "❌ $c not found"; exit 1 }
+            done
             (( $+functions[_zsh_autosuggest_start] )) || { echo "❌ autosuggestions not loaded"; exit 1 }
-            (( $+commands[dotfiles-doctor] && $+commands[git-sweep] )) || { echo "❌ scripts missing"; exit 1 }
             echo "✅ zsh OK"
           '
 
-      - name: mise が chezmoi ソースを trust しているか
+      - name: git の設定が読み込まれるか
         run: |
-          cd ~/dotfiles/home/dot_config
-          if mise config ls 2>&1 | grep -q "not trusted"; then
-            echo "❌ mise still shows 'not trusted' in dotfiles source dir"
-            mise config ls 2>&1
-            exit 1
-          fi
-          echo "✅ mise trust OK"
+          test "$(cd "$HOME" && git config core.pager)" = delta
+
+      - name: 適用先がソースと一致するか
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          chezmoi verify
+          echo "✅ chezmoi verify OK"

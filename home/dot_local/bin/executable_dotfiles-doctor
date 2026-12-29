@@ -4,16 +4,30 @@ ng=0
 pass() { echo "✅ $1"; }
 fail() { echo "❌ $1"; ng=$((ng + 1)); }
 
-echo "── Tools ──"
-for c in zsh starship chezmoi git gh delta git-lfs lazygit jj jjui eza bat zoxide fzf fd rg dust nano shellcheck mise uv jq lazydocker; do
-  if command -v "$c" >/dev/null 2>&1; then pass "$c ($(command -v "$c"))"; else fail "$c"; fi
-done
+repo=$(chezmoi execute-template '{{ .chezmoi.workingTree }}')
 
-echo; echo "── zsh plugins ──"
-prefix=$(brew --prefix 2>/dev/null)
-for p in zsh-autosuggestions zsh-syntax-highlighting; do
-  if [ -r "$prefix/share/$p/$p.zsh" ]; then pass "$p"; else fail "$p"; fi
-done
+echo "── Base packages ──"
+if [ "$(uname)" = Darwin ]; then
+  if HOMEBREW_NO_AUTO_UPDATE=1 brew bundle check --no-upgrade --file="$repo/Brewfile" >/dev/null 2>&1; then
+    pass "Brewfile"
+  else
+    fail "Brewfile (run: brew bundle --file=$repo/Brewfile)"
+  fi
+else
+  while IFS= read -r pkg; do
+    if dpkg -s "$pkg" >/dev/null 2>&1; then pass "$pkg"; else fail "$pkg (apt)"; fi
+  done <"$repo/packages/apt.txt"
+fi
+
+echo; echo "── mise tools ──"
+if ! command -v mise >/dev/null 2>&1; then
+  fail "mise"
+elif missing=$(cd "$HOME" && mise ls --missing 2>/dev/null) && [ -z "$missing" ]; then
+  pass "all installed"
+else
+  echo "$missing"
+  fail "missing tools (run: mise install)"
+fi
 
 echo; echo "── Git ──"
 if [ -n "$(git config --global user.name)" ] && [ -n "$(git config --global user.email)" ]; then
