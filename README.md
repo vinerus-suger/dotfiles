@@ -6,7 +6,7 @@ macOS、WSL2、Dev Container 向けの個人設定。[chezmoi](https://www.chezm
 
 | 管理する | 管理しない |
 |---|---|
-| CLI ツール（mise、版を固定）と土台のパッケージ（apt / Mac は brew） | GUI アプリ、フォント、ターミナルの設定 |
+| CLI ツール（mise、最新版）と土台のパッケージ（apt / Mac は brew） | GUI アプリ、フォント、ターミナルの設定 |
 | zsh、starship、git、jj、lazygit の設定 | git と jj のユーザー情報（`~/.gitconfig` など） |
 | デフォルトシェルの切り替え | 言語の版（各プロジェクトの `mise.toml` や uv） |
 | 自作コマンド | 認証情報と秘密情報、エディタや AI ツールの本体 |
@@ -51,7 +51,7 @@ Dev Container では `postCreateCommand` でセットアップの 1 行目を実
 
 - CLI ツール: `home/dot_config/mise/config.toml.tmpl`
 - 土台（mise にないもの）: `packages/apt.txt` と `Brewfile`
-- 版の更新: `mise outdated --bump` で確認して書き換える
+- ツールの更新: `mise upgrade`（土台は `sudo apt upgrade`、Mac は `brew upgrade`）
 
 ## 構成
 
