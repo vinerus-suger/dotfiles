@@ -11,7 +11,8 @@ macOS、WSL2、Dev Container 向けの個人設定。[chezmoi](https://www.chezm
 | デフォルトシェルの切り替え | 言語の版（各プロジェクトの `mise.toml` や uv） |
 | 自作コマンド | 認証情報と秘密情報、エディタや AI ツールの本体 |
 
-このマシンだけの設定は `~/.zshrc.local` と `~/.gitconfig` に書く。どちらも上書きしない。
+このマシンだけの設定は `~/.zshrc.local`、`~/.gitconfig`、`~/.config/jj/config.toml` に書く。いずれも上書きしない。
+`mise use -g` は管理しているファイルを書き換えるので、ツールは下の手順で追加する。
 
 ## セットアップ
 
