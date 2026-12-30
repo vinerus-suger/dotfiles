@@ -1,4 +1,4 @@
-# Jujutsu (jj) 設定
+# Jujutsu (jj) の共通設定。ユーザー情報は ~/.config/jj/config.toml（管理しない）に書く。
 # Reference: https://jj-vcs.github.io/jj/latest/config/
 
 [ui]

@@ -95,6 +95,13 @@ jobs:
         run: |
           test "$(cd "$HOME" && git config core.pager)" = delta
 
+      # ユーザー情報の設定が、管理しているファイルに書き込まれないことを確かめる
+      - name: ユーザー情報を設定する
+        run: |
+          cd "$HOME"
+          git config --global user.name ci
+          jj config set --user user.name ci
+
       - name: 適用先がソースと一致するか
         run: |
           export PATH="$HOME/.local/bin:$PATH"
