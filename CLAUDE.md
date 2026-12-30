@@ -32,6 +32,6 @@ chezmoi で管理する個人の dotfiles。`.chezmoiroot` により `home/` が
 ./scripts/lint.sh              # シェル、zsh、TOML、YAML
 ```
 
-CI のジョブ名は `main` の必須チェックに登録されている。macOS の Integration test は必須ではないので、Mac に影響する変更は結果を確認してからマージする。名前を変える場合は、ブランチ保護も合わせて変える。
+CI のジョブ名は `main` の必須チェックに登録されている。macOS の Integration test は手動でだけ実行する。Mac に影響する変更は `gh workflow run test.yml --ref <ブランチ>` で実行し、結果を確認してからマージする。名前を変える場合は、ブランチ保護も合わせて変える。
 
 `run_onchange_` と `run_once_` のスクリプトは、内容を変えると既存のマシンで再実行される。
